@@ -16,10 +16,14 @@ from datetime import timedelta
 from decimal import Decimal, InvalidOperation
 
 import pymysql
+
+
 from flask import (Flask, abort, redirect, render_template, request, session,
                    url_for)
 
 from connection import get_connection
+
+
 APP_PASSWORD = "Tax2627"
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
@@ -276,6 +280,14 @@ def update():
         return lookup(pan)          # shows saved values; user can retry
     return lookup(pan, overrides, "Saved.")
 
+@app.errorhandler(400)
+def bad_request(error):
+    print("400 ERROR:", error)
+    print("URL:", request.url)
+    print("METHOD:", request.method)
+    print("FORM DATA:", request.form)
+
+    return "Bad Request - Please check server logs.", 400
 
 if __name__ == "__main__":
     app.run(debug=False)
