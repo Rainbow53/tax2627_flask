@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Tax2627 – Employee tax lookup</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% macro line(label, value, cls='') -%}
+  <tr><th scope="row">{{ label }}</th><td class="{{ cls }}">{{ value|inr }}</td></tr>
+{%- endmacro %}
+<main>
+  <div class="top">
+    <h1>Tax2627</h1>
+    <form method="post" action="{{ url_for('logout') }}">
+      <input type="hidden" name="csrf" value="{{ csrf_token }}">
+      <button class="link" type="submit">Sign out</button>
+    </form>
+  </div>
+
+  <form class="card search" method="post" action="{{ url_for('search') }}">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+    <div>
+      <label for="pan">PAN number</label>
+      <input id="pan" name="pan" value="{{ pan }}" maxlength="20" autocomplete="off" autocapitalize="characters" required autofocus>
+    </div>
+    <button type="submit">Search</button>
+  </form>
+
+  {% if message %}<p class="alert {{ kind }}">{{ message }}</p>{% endif %}
+
+  {% if report %}
+  {% set e = report.employee %}{% set c = report.calc %}{% set t = report.totals %}
+  {% set due = 'bad' if c.tax_payable > 0 else 'good' %}
+
+  <section class="card">
+    <h2>Employee details</h2>
+    <dl>
+      <dt>Kendra</dt><dd>{{ e.kendra or '' }}</dd>
+      <dt>School name</dt><dd>{{ e.school or '' }}</dd>
+      <dt>Employee name</dt><dd>{{ e.name or '' }}</dd>
+      <dt>PAN number</dt><dd>{{ e.pan_no or '' }}</dd>
+      <dt>Aadhaar number</dt><dd>{{ e.adhar_no or '' }}</dd>
+      <dt>Mobile number</dt><dd>{{ e.mobile or '' }}</dd>
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2>Monthly salary details</h2>
+    <div class="scroll">
+      <table class="months">
+        <thead>
+          <tr><th>Kendra</th><th>Month</th><th>Total pay</th><th>HRA</th><th>NPS employer</th><th>Income tax</th></tr>
+        </thead>
+        <tbody>
+          {% for m in report.months %}
+          <tr>
+            <td>{{ m.kendra or '' }}</td><td>{{ m.month or '' }}</td>
+            <td>{{ m.total_pay|inr }}</td><td>{{ m.hra|inr }}</td>
+            <td>{{ m.nps|inr }}</td><td>{{ m.income_tax|inr }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th>Total</th><td>–</td>
+            <td>{{ t.total_pay|inr }}</td><td>{{ t.hra|inr }}</td>
+            <td>{{ t.nps|inr }}</td><td>{{ t.income_tax|inr }}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Tax computation</h2>
+    <div class="scroll">
+      <table class="calc">
+        {{ line('Other income information', c.other_income) }}
+        {{ line('Gross total income', c.gross) }}
+        {{ line('Less: standard deduction', c.less_stand_ded) }}
+        {{ line('Less: NPS employer contribution', c.less_nps) }}
+        {{ line('Total taxable income', c.total_taxable) }}
+        {{ line('Tax on total income', c.tax_on_total_income, due) }}
+        {{ line('Rebate u/s 87A', c.rebate) }}
+        {{ line('Marginal relief', c.marginal_relief) }}
+        {{ line('Tax after rebate', c.tax_after_rebate) }}
+        {{ line('Add: cess', c.cess) }}
+        {{ line('Total tax', c.total_tax, due) }}
+        {{ line('TDS', c.tds, 'good') }}
+        {{ line('Tax payable after TDS', c.tax_payable, due) }}
+        {{ line('TDS January', c.tds_jan) }}
+        {{ line('TDS February', c.tds_feb) }}
+      </table>
+    </div>
+  </section>
+
+  <form class="card" method="post" action="{{ url_for('update') }}">
+    <h2>Other income</h2>
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+    <input type="hidden" name="pan" value="{{ pan }}">
+    <div class="fields">
+      <div><label for="dividend">Dividend</label>
+        <input id="dividend" name="dividend" inputmode="numeric" pattern="[0-9]*" value="{{ c.dividend }}"></div>
+      <div><label for="interest">Interest received</label>
+        <input id="interest" name="interest" inputmode="numeric" pattern="[0-9]*" value="{{ c.interest }}"></div>
+      <div><label for="family_pension">Family pension</label>
+        <input id="family_pension" name="family_pension" inputmode="numeric" pattern="[0-9]*" value="{{ c.family_pension }}"></div>
+    </div>
+    <button type="submit">Save &amp; update</button>
+  </form>
+  {% endif %}
+</main>
+</body>
+</html>
