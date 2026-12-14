@@ -21,11 +21,6 @@ from flask import (Flask, abort, redirect, render_template, request, session,
 
 from connection import get_connection
 APP_PASSWORD = "Tax2627"
-'''
-APP_PASSWORD = os.environ.get("APP_PASSWORD")
-if not APP_PASSWORD:
-    raise RuntimeError("Set the APP_PASSWORD environment variable.")
-'''
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 app.config.update(
@@ -34,6 +29,8 @@ app.config.update(
     SESSION_COOKIE_SECURE=os.environ.get("COOKIE_SECURE") == "1",
     PERMANENT_SESSION_LIFETIME=timedelta(hours=8),
 )
+a = 5+7
+
 
 # ---------------------------------------------------------------- tax rules
 STANDARD_DEDUCTION = 75000
