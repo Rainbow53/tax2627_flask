@@ -7,5 +7,6 @@ def get_connection():
        database="b684u2oh6br0tri8edht",
        password="kIuENsSvvrhkEHW8jlUy",
        port=3306,
-       ssl={"ssl": True},
        cursorclass=pymysql.cursors.DictCursor)
+
+#       ssl={"ssl": True},
