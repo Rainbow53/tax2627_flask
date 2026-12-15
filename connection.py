@@ -34,4 +34,4 @@ def get_connection():
        cursorclass=pymysql.cursors.DictCursor)
 
 #       ssl={"ssl": True},
->>>>>>> 1c3d13b7a4ced97d2ad52faefd4c3e00a49fbc69
+
