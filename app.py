@@ -78,9 +78,12 @@ def slab_tax(income):
     return tax
 
 
-def compute(total_pay, total_nps, total_tds, dividend, interest, family_pension):
+def compute(total_pay, total_nps, salary_tds, dividend, interest, family_pension,
+            medical=0, medical_tds=0):
+    total_with_medical = total_pay + medical          # Total pay + sanction amount
+    total_tds = salary_tds + medical_tds              # salary TDS + medical TDS
     other_income = dividend + interest + family_pension
-    gross = total_pay + other_income
+    gross = total_with_medical + other_income
     taxable = max(0, gross - STANDARD_DEDUCTION - total_nps)
     tax = slab_tax(taxable)
     rebate = 0 if (tax > REBATE_MAX_TAX or taxable > REBATE_INCOME_LIMIT) else tax
@@ -93,15 +96,18 @@ def compute(total_pay, total_nps, total_tds, dividend, interest, family_pension)
     total_tax = after_rebate + cess
     payable = total_tax - total_tds
     #installment = (payable // 200) * 100 if payable > 0 else 0   # half, rounded down to 100
-    installment = math.ceil(payable / 200) * 100 if payable > 0 else 0    
+    installment = math.ceil(payable / 200) * 100 if payable > 0 else 0
     return {
-        "total_pay": total_pay, "dividend": dividend, "interest": interest,
+        "total_pay": total_pay,
+        "medical": medical, "medical_tds": medical_tds,
+        "total_with_medical": total_with_medical,
+        "dividend": dividend, "interest": interest,
         "family_pension": family_pension, "other_income": other_income,
         "gross": gross, "less_stand_ded": STANDARD_DEDUCTION,
         "less_nps": total_nps, "total_taxable": taxable,
         "tax_on_total_income": tax, "rebate": rebate, "marginal_relief": relief,
         "tax_after_rebate": after_rebate, "cess": cess, "total_tax": total_tax,
-        "tds": total_tds, "tax_payable": payable,
+        "salary_tds": salary_tds, "tds": total_tds, "tax_payable": payable,
         "tds_jan": installment, "tds_feb": installment,
     }
 
@@ -119,6 +125,11 @@ def build_report(conn, pan, overrides=None):
         cur.execute("SELECT dividend, interest, family_pension FROM tax_summary "
                     "WHERE UPPER(pan_no) = %s LIMIT 1", (pan,))
         saved = cur.fetchone() or {}
+        # totals of sanction_amount and tds from the medical table for this PAN
+        cur.execute("SELECT COALESCE(SUM(sanction_amount), 0) AS sanction_amount, "
+                    "COALESCE(SUM(tds), 0) AS tds "
+                    "FROM medical WHERE UPPER(pan) = %s", (pan,))
+        med = cur.fetchone() or {}
 
     other = overrides if overrides is not None else saved
     months = [{
@@ -131,7 +142,8 @@ def build_report(conn, pan, overrides=None):
               for k in ("total_pay", "hra", "nps", "income_tax")}
     calc = compute(totals["total_pay"], totals["nps"], totals["income_tax"],
                    to_int(other.get("dividend")), to_int(other.get("interest")),
-                   to_int(other.get("family_pension")))
+                   to_int(other.get("family_pension")),
+                   to_int(med.get("sanction_amount")), to_int(med.get("tds")))
 
     save_summary(conn, rows[0], calc)
     return {"employee": rows[0], "months": months, "totals": totals, "calc": calc}

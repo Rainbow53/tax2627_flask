@@ -78,6 +78,9 @@
     <h2>Tax computation</h2>
     <div class="scroll">
       <table class="calc">
+        {{ line('Total pay', c.total_pay) }}
+        {{ line('Medical (sanction amount)', c.medical) }}
+        {{ line('Total (pay + medical)', c.total_with_medical) }}
         {{ line('Other income information', c.other_income) }}
         {{ line('Gross total income', c.gross) }}
         {{ line('Less: standard deduction', c.less_stand_ded) }}
@@ -89,7 +92,9 @@
         {{ line('Tax after rebate', c.tax_after_rebate) }}
         {{ line('Add: cess', c.cess) }}
         {{ line('Total tax', c.total_tax, due) }}
-        {{ line('TDS', c.tds, 'good') }}
+        {{ line('TDS (salary)', c.salary_tds) }}
+        {{ line('TDS (medical)', c.medical_tds) }}
+        {{ line('Total TDS', c.tds, 'good') }}
         {{ line('Tax payable after TDS', c.tax_payable, due) }}
         {{ line('TDS January', c.tds_jan) }}
         {{ line('TDS February', c.tds_feb) }}
