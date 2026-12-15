@@ -6,6 +6,7 @@ import os
 import pymysql
 
 
+'''
 def get_connection():
     return pymysql.connect(
         host=os.environ.get("DB_HOST", "localhost"),
@@ -19,7 +20,8 @@ def get_connection():
         read_timeout=15,
         write_timeout=15,
     )
-
+'''
+    
 import pymysql
 
 def get_connection():
