@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 """Database connection. Credentials come from environment variables,
 never from the source code."""
 import os
