@@ -19,7 +19,7 @@ def get_connection():
         read_timeout=15,
         write_timeout=15,
     )
-=======
+
 import pymysql
 
 def get_connection():
