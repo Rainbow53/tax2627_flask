@@ -313,7 +313,7 @@ def pdf():
     if report is None:
         return render(pan, message="Employee not found.")
     return send_file(make_pdf(report, inr), mimetype="application/pdf",
-                     as_attachment=True, download_name=f"{pan}.pdf")
+                     as_attachment=True, download_name=f"Income_Tax_Statement_{pan}.pdf")
 
 @app.errorhandler(400)
 def bad_request(error):
