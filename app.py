@@ -19,9 +19,10 @@ from decimal import Decimal, InvalidOperation
 import pymysql
 
 
-from flask import (Flask, abort, redirect, render_template, request, session,
-                   url_for)
+from flask import (Flask, abort, redirect, render_template, request,
+                   send_file, session, url_for)
 
+from pdf_report import make_pdf
 from connection import get_connection
 
 
@@ -293,6 +294,26 @@ def update():
     except ValueError:
         return lookup(pan)          # shows saved values; user can retry
     return lookup(pan, overrides, "Saved.")
+
+@app.post("/pdf")
+def pdf():
+    pan = clean_pan(request.form.get("pan"))
+    if not pan:
+        return render(message="Enter a valid PAN number.")
+    conn = None
+    try:
+        conn = get_connection()
+        report = build_report(conn, pan)     # uses the saved values
+    except pymysql.MySQLError:
+        app.logger.exception("Database error")
+        return render(pan, message="Could not create the PDF. Please try again.")
+    finally:
+        if conn:
+            conn.close()
+    if report is None:
+        return render(pan, message="Employee not found.")
+    return send_file(make_pdf(report, inr), mimetype="application/pdf",
+                     as_attachment=True, download_name=f"{pan}.pdf")
 
 @app.errorhandler(400)
 def bad_request(error):
