@@ -48,10 +48,14 @@
       <dt>Kendra</dt><dd>{{ e.kendra or '' }}</dd>
       <dt>School name</dt><dd>{{ e.school or '' }}</dd>
       <dt>Employee name</dt><dd>{{ e.name or '' }}</dd>
-      <dt>PAN number</dt><dd>{{ e.pan_no or '' }}</dd>
-      <dt>Aadhaar number</dt><dd>{{ e.adhar_no or '' }}</dd>
-      <dt>Mobile number</dt><dd>{{ e.mobile or '' }}</dd>
-    </dl>
+      <dt>PAN number</dt>
+      <dd>{{ (e.pan_no[:2] ~ 'XXXXXX' ~ e.pan_no[-2:]) if e.pan_no else '' }}</dd>
+
+      <dt>Aadhaar number</dt>
+      <dd>{{ (e.adhar_no[:2] ~ 'XXXXXXXX' ~ e.adhar_no[-2:]) if e.adhar_no else '' }}</dd>
+
+      <dt>Mobile number</dt>
+      <dd>{{ (e.mobile[:2] ~ 'XXXXXX' ~ e.mobile[-2:]) if e.mobile else '' }}</dd>    </dl>
   </section>
 
   <section class="card">
