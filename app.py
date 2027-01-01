@@ -28,7 +28,7 @@ from pdf_report import make_pdf
 
 
 # ------------------------------------------------------------------ settings
-APP_PASSWORD = os.environ.get("APP_PASSWORD", "Tax-2627")
+APP_PASSWORD = os.environ.get("APP_PASSWORD", "Tax2627")
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
